@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Mental Interactivo: Enlaces Químicos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #3a7bd5;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #3a7bd5, #00d2ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+        }
+        
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .mind-map-container {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .mind-map-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #3a7bd5, #00d2ff);
+        }
+        
+        .content-container {
+            flex: 2;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 800px;
+        }
+        
+        .node {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border-left: 5px solid #3a7bd5;
+            background-color: #f8f9fa;
+        }
+        
+        .node:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .node.active {
+            background-color: #e3f2fd;
+            border-left: 5px solid #00d2ff;
+        }
+        
+        .node-title {
+            font-weight: 600;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .node-icon {
+            font-size: 1.2rem;
+            color: #3a7bd5;
+        }
+        
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .content-title {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaeaea;
+            font-size: 1.8rem;
+        }
+        
+        .example-box {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid #4CAF50;
+        }
+        
+        .example-title {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .interactive-box {
+            background-color: #e3f2fd;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px dashed #3a7bd5;
+        }
+        
+        .interactive-title {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .quiz-question {
+            background-color: #fff8e1;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 5px solid #ff9800;
+        }
+        
+        .quiz-options {
+            margin: 10px 0;
+        }
+        
+        .quiz-option {
+            margin: 8px 0;
+            padding: 10px;
+            background-color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .quiz-option:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .quiz-option.correct {
+            background-color: #e8f5e9;
+            border-left: 5px solid #4CAF50;
+        }
+        
+        .quiz-option.incorrect {
+            background-color: #ffebee;
+            border-left: 5px solid #f44336;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        button {
+            background-color: #3a7bd5;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background-color: #2c65c4;
+            transform: translateY(-2px);
+        }
+        
+        .formula {
+            font-family: 'Courier New', monospace;
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            display: inline-block;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .comparison-table th, .comparison-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        .comparison-table th {
+            background-color: #3a7bd5;
+            color: white;
+        }
+        
+        .comparison-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eaeaea;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .mind-map-container, .content-container {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-atom"></i> Mapa Mental Interactivo: Enlaces Químicos</h1>
+        <p class="subtitle">Para estudiantes universitarios - Una guía completa sobre enlaces iónicos y covalentes</p>
+    </header>
+    
+    <div class="container">
+        <div class="mind-map-container">
+            <h2 style="color: #2c3e50; margin-bottom: 20px;"><i class="fas fa-project-diagram"></i> Mapa Conceptual</h2>
+            <p style="margin-bottom: 20px; color: #7f8c8d;">Haz clic en cada tema para explorar los detalles:</p>
+            
+            <div class="node active" data-target="intro">
+                <div class="node-title">
+                    <i class="fas fa-star node-icon"></i> Introducción a los Enlaces Químicos
+                </div>
+            </div>
+            
+            <div class="node" data-target="ionic">
+                <div class="node-title">
+                    <i class="fas fa-exchange-alt node-icon"></i> Enlace Iónico
+                </div>
+            </div>
+            
+            <div class="node" data-target="covalent">
+                <div class="node-title">
+                    <i class="fas fa-share-alt node-icon"></i> Enlace Covalente
+                </div>
+            </div>
+            
+            <div class="node" data-target="covalent-types">
+                <div class="node-title">
+                    <i class="fas fa-link node-icon"></i> Tipos de Enlace Covalente
+                </div>
+            </div>
+            
+            <div class="node" data-target="lewis">
+                <div class="node-title">
+                    <i class="fas fa-drafting-compass node-icon"></i> Estructuras de Lewis
+                </div>
+            </div>
+            
+            <div class="node" data-target="resonance">
+                <div class="node-title">
+                    <i class="fas fa-wave-square node-icon"></i> Resonancia
+                </div>
+            </div>
+            
+            <div class="node" data-target="exceptions">
+                <div class="node-title">
+                    <i class="fas fa-exclamation-triangle node-icon"></i> Excepciones al Octeto
+                </div>
+            </div>
+            
+            <div class="node" data-target="comparison">
+                <div class="node-title">
+                    <i class="fas fa-balance-scale node-icon"></i> Comparación Iónico vs Covalente
+                </div>
+            </div>
+            
+            <div class="node" data-target="practice">
+                <div class="node-title">
+                    <i class="fas fa-flask node-icon"></i> Ejercicios Interactivos
+                </div>
+            </div>
+        </div>
+        
+        <div class="content-container">
+            <!-- Introducción -->
+            <div id="intro" class="content-section active">
+                <h2 class="content-title"><i class="fas fa-star"></i> Introducción a los Enlaces Químicos</h2>
+                <p>Los enlaces químicos son las fuerzas que mantienen unidos a los átomos en las moléculas y compuestos. Los átomos se unen para alcanzar una configuración electrónica más estable, generalmente tratando de parecerse al gas noble más cercano.</p>
+                
+                <div class="example-box">
+                    <h3 class="example-title"><i class="fas fa-lightbulb"></i> Concepto Clave</h3>
+                    <p>Los <strong>electrones de valencia</strong> son los electrones en la capa más externa de un átomo y son los que participan en la formación de enlaces químicos.</p>
+                </div>
+                
+                <h3 style="margin-top: 20px; color: #2c3e50;">¿Por qué se forman los enlaces químicos?</h3>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Para alcanzar mayor estabilidad energética</li>
+                    <li>Para completar el octeto (8 electrones en la capa de valencia)</li>
+                    <li>La especie formada tiene menor energía que los átomos aislados</li>
+                </ul>
+                
+                <div class="interactive-box">
+                    <h3 class="interactive-title"><i class="fas fa-gamepad"></i> Actividad Interactiva: Identifica electrones de valencia</h3>
+                    <p>El elemento Oxígeno (O) tiene número atómico 8. ¿Cuántos electrones de valencia tiene?</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 'correct')">6 electrones</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">2 electrones</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">8 electrones</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">4 electrones</div>
+                    </div>
+                    <div id="explanation1" class="hidden" style="margin-top: 15px; padding: 10px; background-color: #e8f5e9; border-radius: 5px;">
+                        <p><strong>¡Correcto!</strong> El oxígeno tiene 6 electrones de valencia (configuración: 1s² 2s² 2p⁴). Los electrones de valencia son los que están en el nivel más externo (nivel 2).</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Enlace Iónico -->
+            <div id="ionic" class="content-section">
+                <h2 class="content-title"><i class="fas fa-exchange-alt"></i> Enlace Iónico</h2>
+                <p>Es la fuerza de atracción electrostática entre iones de cargas opuestas. Se forma por transferencia de electrones desde un átomo metálico (electropositivo) a un átomo no metálico (electronegativo).</p>
+                
+                <div class="example-box">
+                    <h3 class="example-title"><i class="fas fa-flask"></i> Ejemplo Clásico: NaCl (Cloruro de Sodio)</h3>
+                    <p>El sodio (Na) pierde un electrón para formar Na⁺, y el cloro (Cl) gana ese electrón para formar Cl⁻. La diferencia de electronegatividad (ΔEN) es mayor a 1.7, característico de enlaces iónicos.</p>
+                    <div class="formula">Na (1s² 2s² 2p⁶ 3s¹) → Na⁺ (1s² 2s² 2p⁶) + e⁻</div>
+                    <div class="formula">Cl (1s² 2s² 2p⁶ 3s² 3p⁵) + e⁻ → Cl⁻ (1s² 2s² 2p⁶ 3s² 3p⁶)</div>
+                </div>
+                
+                <h3 style="margin-top: 20px; color: #2c3e50;">Características de los compuestos iónicos:</h3>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Forman redes cristalinas (no moléculas individuales)</li>
+                    <li>Altos puntos de fusión y ebullición (>600°C)</li>
+                    <li>Solubles en agua</li>
+                    <li>Conductores de electricidad en estado fundido o en solución</li>
+                    <li>Sólidos quebradizos a temperatura ambiente</li>
+                </ul>
+                
+                <div class="interactive-box">
+                    <h3 class="interactive-title"><i class="fas fa-gamepad"></i> Ejercicio: Formación de compuestos iónicos</h3>
+                    <p>El calcio (Ca) tiene 2 electrones de valencia y el flúor (F) tiene 7. ¿Cuál sería la fórmula del compuesto iónico formado?</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">CaF</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'correct')">CaF₂</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">Ca₂F</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">CaF₃</div>
+                    </div>
+                    <div id="explanation2" class="hidden" style="margin-top: 15px; padding: 10px; background-color: #e8f5e9; border-radius: 5px;">
+                        <p><strong>¡Correcto!</strong> El calcio pierde 2 electrones (Ca²⁺) y cada flúor gana 1 electrón (F⁻), por lo que se necesitan dos átomos de flúor para balancear la carga: CaF₂.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Enlace Covalente -->
+            <div id="covalent" class="content-section">
+                <h2 class="content-title"><i class="fas fa-share-alt"></i> Enlace Covalente</h2>
+                <p>Se forma cuando dos átomos comparten uno o más pares de electrones. Ocurre generalmente entre no metales con diferencias de electronegatividad menores a 1.7.</p>
+                
+                <div class="example-box">
+                    <h3 class="example-title"><i class="fas fa-flask"></i> Ejemplo: Molécula de Agua (H₂O)</h3>
+                    <p>Cada átomo de hidrógeno comparte un electrón con el oxígeno, y el oxígeno comparte dos electrones (uno con cada hidrógeno). Todos alcanzan configuración estable: H logra dueto (2e⁻) y O logra octeto (8e⁻).</p>
+                </div>
+                
+                <h3 style="margin-top: 20px; color: #2c3e50;">Tipos de enlace covalente según polaridad:</h3>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li><strong>Covalente puro/no polar:</strong> ΔEN < 0.5 (ej: H₂, Cl₂)</li>
+                    <li><strong>Covalente polar:</strong> 0.5 < ΔEN < 1.7 (ej: HCl, H₂O)</li>
+                </ul>
+                
+                <div class="interactive-box">
+                    <h3 class="interactive-title"><i class="fas fa-gamepad"></i> Determina el tipo de enlace</h3>
+                    <p>Considera las siguientes electronegatividades: H=2.1, Cl=3.0, C=2.5, O=3.5. ¿Qué tipo de enlace se formaría entre C y O?</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">Iónico (ΔEN > 1.7)</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'correct')">Covalente polar (0.5 < ΔEN < 1.7)</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">Covalente no polar (ΔEN < 0.5)</div>
+                    </div>
+                    <div id="explanation3" class="hidden" style="margin-top: 15px; padding: 10px; background-color: #e8f5e9; border-radius: 5px;">
+                        <p><strong>¡Correcto!</strong> ΔEN = 3.5 - 2.5 = 1.0, que está entre 0.5 y 1.7, por lo tanto es un enlace covalente polar.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tipos de Enlace Covalente -->
+            <div id="covalent-types" class="content-section">
+                <h2 class="content-title"><i class="fas fa-link"></i> Tipos de Enlace Covalente</h2>
+                <p>Los enlaces covalentes pueden clasificarse según el número de pares de electrones compartidos y el origen de los electrones.</p>
+                
+                <div class="example-box">
+                    <h3 class="example-title"><i class="fas fa-flask"></i> Ejemplos de diferentes tipos</h3>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Simple:</strong> H-H (H₂), H-Cl (comparten 1 par de electrones)</li>
+                        <li><strong>Doble:</strong> O=O (O₂), C=O (comparten 2 pares de electrones)</li>
+                        <li><strong>Triple:</strong> N≡N (N₂), C≡N (comparten 3 pares de electrones)</li>
+                        <li><strong>Dativo/Coordinado:</strong> NH₃ → BF₃ (solo un átomo aporta el par de electrones)</li>
+                    </ul>
+                </div>
+                
+                <h3 style="margin-top: 20px; color: #2c3e50;">Enlace Covalente Coordinado o Dativo</h3>
+                <p>Es un tipo especial de enlace covalente en el que un átomo (donador) aporta el par de electrones compartido, y el otro átomo (aceptor) aporta el orbital vacío.</p>
+                
+                <div class="example-box">
+                    <h3 class="example-title"><i class="fas fa-flask"></i> Ejemplo: Ion amonio (NH₄⁺)</h3>
+                    <p>En la formación del NH₄⁺, el nitrógeno en NH₃ tiene un par de electrones libres que dona para formar un enlace con un ion H⁺, resultando en un enlace dativo.</p>
+                    <div class="formula">NH₃ + H⁺ → NH₄⁺</div>
+                </div>
+            </div>
+            
+            <!-- Estructuras de Lewis -->
+            <div id="lewis" class="content-section">
+                <h2 class="content-title"><i class="fas fa-drafting-compass"></i> Estructuras de Lewis</h2>
+                <p>Son representaciones que muestran los electrones de valencia de los átomos y cómo se comparten en los enlaces.</p>
+                
+                <h3 style="margin-top: 20px; color: #2c3e50;">Pasos para dibujar estructuras de Lewis:</h3>
+                <ol style="margin-left: 20px; margin-top: 10px;">
+                    <li>Calcular el número total de electrones de valencia (A)</li>
+                    <li>Calcular electrones necesarios para octeto/dueto (N)</li>
+                    <li>Calcular número de enlaces: E = (N - A) / 2</li>
+                    <li>Colocar el átomo menos electronegativo al centro</li>
+                    <li>Distribuir electrones cumpliendo la regla del octeto</li>
+                </ol>
+                
+                <div class="example-box">
+                    <h3 class="example-title"><i class="fas fa-flask"></i> Ejemplo: CO₂ (Dióxido de carbono)</h3>
+                    <p>1. A = 4 (C) + 2×6 (O) = 16 electrones</p>
+                    <p>2. N = 8 (C) + 2×8 (O) = 24 electrones</p>
+                    <p>3. E = (24 - 16) / 2 = 4 enlaces</p>
+                    <p>4. Estructura: O = C = O (con enlaces dobles)</p>
+                </div>
+                
+                <h3 style="margin-top: 20px; color: #2c3e50;">Carga Formal</h3>
+                <p>Es una herramienta para determinar la estructura de Lewis más estable:</p>
+                <div class="formula">Carga Formal = e⁻ valencia - (e⁻ no enlazantes + ½ e⁻ enlazantes)</div>
+                
+                <div class="interactive-box">
+                    <h3 class="interactive-title"><i class="fas fa-gamepad"></i> Practica: Calcula la carga formal</h3>
+                    <p>En la molécula de H₂O, el oxígeno tiene 6 electrones de valencia, forma 2 enlaces y tiene 4 electrones no enlazantes (2 pares libres). ¿Cuál es su carga formal?</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 'correct')">0</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">+1</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">-1</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">+2</div>
+                    </div>
+                    <div id="explanation4" class="hidden" style="margin-top: 15px; padding: 10px; background-color: #e8f5e9; border-radius: 5px;">
+                        <p><strong>¡Correcto!</strong> CF = 6 - (4 + ½×4) = 6 - (4 + 2) = 0. La estructura más estable es aquella con cargas formales más cercanas a cero.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Resonancia -->
+            <div id="resonance" class="content-section">
+                <h2 class="content-title"><i class="fas fa-wave-square"></i> Resonancia</h2>
+                <p>Fenómeno que ocurre cuando una molécula o ión puede representarse con dos o más estructuras de Lewis igualmente válidas. La estructura real es un híbrido de resonancia de todas las formas posibles.</p>
+                
+                <div class="example-box">
+                    <h3 class="example-title"><i class="fas fa-flask"></i> Ejemplo Clásico: Ion carbonato (CO₃²⁻)</h3>
+                    <p>El ion carbonato tiene tres estructuras de resonancia equivalentes, donde el enlace doble puede estar con cualquiera de los tres oxígenos. En realidad, los tres enlaces C-O son idénticos, con una longitud intermedia entre un enlace simple y uno doble.</p>
+                </div>
+                
+                <h3 style="margin-top: 20px; color: #2c3e50;">Criterios de estabilidad por resonancia:</h3>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Las estructuras con cargas formales de 0 son más estables</li>
+                    <li>Las cargas negativas deben estar en átomos más electronegativos</li>
+                    <li>Cuanto mayor el número de estructuras resonantes, mayor la estabilidad</li>
+                </ul>
+                
+                <div class="interactive-box">
+                    <h3 class="interactive-title"><i class="fas fa-gamepad"></i> Identifica estructuras resonantes</h3>
+                    <p>¿Cuál de los siguientes iones presenta resonancia?</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 'correct')">NO₃⁻ (nitrato)</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">NH₄⁺ (amonio)</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">Cl⁻ (cloruro)</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">Na⁺ (sodio)</div>
+                    </div>
+                    <div id="explanation5" class="hidden" style="margin-top: 15px; padding: 10px; background-color: #e8f5e9; border-radius: 5px;">
+                        <p><strong>¡Correcto!</strong> El ion nitrato (NO₃⁻) presenta resonancia, con tres estructuras equivalentes donde el enlace doble N=O puede estar en cualquiera de las tres posiciones.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Excepciones al Octeto -->
+            <div id="exceptions" class="content-section">
+                <h2 class="content-title"><i class="fas fa-exclamation-triangle"></i> Excepciones a la Regla del Octeto</h2>
+                <p>Algunas moléculas no cumplen la regla del octeto. Estas excepciones se clasifican en tres tipos:</p>
+                
+                <div class="example-box">
+                    <h3 class="example-title"><i class="fas fa-flask"></i> 1. Octeto Incompleto</h3>
+                    <p>Átomos con menos de 8 electrones en su capa de valencia. Ejemplos: BeCl₂ (berilio con 4 e⁻), BF₃ (boro con 6 e⁻).</p>
+                </div>
+                
+                <div class="example-box">
+                    <h3 class="example-title"><i class="fas fa-flask"></i> 2. Octeto Expandido (Hipervalencia)</h3>
+                    <p>Elementos del periodo 3 o superior (P, S, Cl) que pueden albergar más de 8 electrones debido a orbitales d disponibles. Ejemplos: PCl₅ (10 e⁻), SF₆ (12 e⁻), XeF₄ (12 e⁻).</p>
+                </div>
+                
+                <div class="example-box">
+                    <h3 class="example-title"><i class="fas fa-flask"></i> 3. Número Impar de Electrones</h3>
+                    <p>Moléculas con número impar de electrones de valencia, formando radicales libres. Ejemplos: NO₂ (17 e⁻), ClO₂ (19 e⁻).</p>
+                </div>
+                
+                <div class="interactive-box">
+                    <h3 class="interactive-title"><i class="fas fa-gamepad"></i> Identifica la excepción</h3>
+                    <p>¿Qué tipo de excepción al octeto representa el PCl₅ (pentacloruro de fósforo)?</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">Octeto incompleto</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'correct')">Octeto expandido</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">Número impar de electrones</div>
+                    </div>
+                    <div id="explanation6" class="hidden" style="margin-top: 15px; padding: 10px; background-color: #e8f5e9; border-radius: 5px;">
+                        <p><strong>¡Correcto!</strong> El fósforo en PCl₅ tiene 10 electrones en su capa de valencia, lo que representa un octeto expandido. Esto es posible porque el fósforo (periodo 3) tiene orbitales d disponibles.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Comparación -->
+            <div id="comparison" class="content-section">
+                <h2 class="content-title"><i class="fas fa-balance-scale"></i> Comparación: Enlace Iónico vs Covalente</h2>
+                
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Característica</th>
+                            <th>Enlace Iónico</th>
+                            <th>Enlace Covalente</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Formación</strong></td>
+                            <td>Transferencia de electrones</td>
+                            <td>Compartición de electrones</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Elementos</strong></td>
+                            <td>Metal + No metal</td>
+                            <td>No metal + No metal</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Diferencia de EN</strong></td>
+                            <td>ΔEN > 1.7</td>
+                            <td>ΔEN < 1.7</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Unidad estructural</strong></td>
+                            <td>Red iónica (cristal)</td>
+                            <td>Molécula discreta</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Punto de fusión</strong></td>
+                            <td>Alto (> 600°C)</td>
+                            <td>Bajo a moderado</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Solubilidad en agua</strong></td>
+                            <td>Generalmente alta</td>
+                            <td>Variable (polar: alta, no polar: baja)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Conductividad eléctrica</strong></td>
+                            <td>Solo fundidos o en solución</td>
+                            <td>No conductores (excepto ácidos)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ejemplos</strong></td>
+                            <td>NaCl, CaCO₃, KBr</td>
+                            <td>H₂O, CO₂, CH₄, O₂</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="interactive-box" style="margin-top: 30px;">
+                    <h3 class="interactive-title"><i class="fas fa-gamepad"></i> Clasifica los compuestos</h3>
+                    <p>¿Qué tipo de enlace predomina en el MgO (óxido de magnesio)? Electronegatividades: Mg=1.2, O=3.5</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 'correct')">Iónico (ΔEN = 2.3)</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">Covalente polar (ΔEN = 1.0)</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">Covalente no polar</div>
+                    </div>
+                    <div id="explanation7" class="hidden" style="margin-top: 15px; padding: 10px; background-color: #e8f5e9; border-radius: 5px;">
+                        <p><strong>¡Correcto!</strong> ΔEN = 3.5 - 1.2 = 2.3, que es mayor a 1.7, por lo tanto es un enlace iónico. Además, Mg es metal y O es no metal, otra característica de los enlaces iónicos.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Ejercicios -->
+            <div id="practice" class="content-section">
+                <h2 class="content-title"><i class="fas fa-flask"></i> Ejercicios Interactivos</h2>
+                
+                <div class="quiz-question">
+                    <h3>Pregunta 1: Formación de iones</h3>
+                    <p>El potasio (K) tiene número atómico 19. ¿Qué ion formará para alcanzar estabilidad?</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 'correct')">K⁺ (pierde 1 electrón)</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">K²⁺ (pierde 2 electrones)</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">K⁻ (gana 1 electrón)</div>
+                    </div>
+                </div>
+                
+                <div class="quiz-question">
+                    <h3>Pregunta 2: Estructura de Lewis</h3>
+                    <p>¿Cuántos enlaces hay en la molécula de metano (CH₄)?</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">2 enlaces</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'correct')">4 enlaces simples</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">1 enlace doble y 2 simples</div>
+                    </div>
+                </div>
+                
+                <div class="quiz-question">
+                    <h3>Pregunta 3: Polaridad de enlaces</h3>
+                    <p>Según la diferencia de electronegatividad (H=2.1, F=4.0), ¿qué tipo de enlace es el HF?</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">Covalente no polar</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'correct')">Covalente polar</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">Iónico</div>
+                    </div>
+                </div>
+                
+                <div class="quiz-question">
+                    <h3>Pregunta 4: Excepciones al octeto</h3>
+                    <p>¿Cuál de estas moléculas tiene un octeto expandido?</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">BF₃</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'correct')">SF₆</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 'incorrect')">BeCl₂</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; text-align: center;">
+                    <button onclick="resetQuizzes()">Reiniciar todos los ejercicios</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Desarrollado para estudiantes universitarios (17-20 años) | UPCH 2023-2 UFB1 | Química 1</p>
+        <p style="margin-top: 10px;">Este recurso puede alojarse en GitHub Pages. Para implementar: crear un repositorio y subir estos archivos.</p>
+    </footer>
+    
+    <script>
+        // Navegación entre secciones
+        document.querySelectorAll('.node').forEach(node => {
+            node.addEventListener('click', function() {
+                // Remover clase active de todos los nodos
+                document.querySelectorAll('.node').forEach(n => n.classList.remove('active'));
+                
+                // Añadir clase active al nodo clickeado
+                this.classList.add('active');
+                
+                // Ocultar todas las secciones de contenido
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Mostrar la sección correspondiente
+                const targetId = this.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+            });
+        });
+        
+        // Función para verificar respuestas en los quizzes
+        function checkAnswer(element, type) {
+            // Remover clases de respuesta previas
+            const parent = element.parentElement;
+            parent.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+            });
+            
+            // Añadir la clase correspondiente
+            element.classList.add(type);
+            
+            // Mostrar explicación si existe
+            const explanationId = element.closest('.interactive-box, .quiz-question').querySelector('[id^="explanation"]');
+            if (explanationId) {
+                explanationId.classList.remove('hidden');
+            }
+            
+            // En las preguntas de práctica, mostrar todas las respuestas correctas
+            if (element.closest('.quiz-question')) {
+                parent.querySelectorAll('.quiz-option').forEach(opt => {
+                    if (opt.textContent.includes('K⁺') || opt.textContent.includes('4 enlaces simples') || 
+                        opt.textContent.includes('Covalente polar') || opt.textContent.includes('SF₆')) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+        }
+        
+        // Función para reiniciar todos los quizzes
+        function resetQuizzes() {
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+            });
+            
+            document.querySelectorAll('[id^="explanation"]').forEach(exp => {
+                exp.classList.add('hidden');
+            });
+            
+            alert('Todos los ejercicios han sido reiniciados. ¡Intenta nuevamente!');
+        }
+        
+        // Inicializar con la primera explicación oculta
+        document.querySelectorAll('[id^="explanation"]').forEach(exp => {
+            exp.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>
